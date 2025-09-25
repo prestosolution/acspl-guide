@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>고급 기능 - ACSPL+ 가이드</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans KR', sans-serif; }
+        .sidebar { transition: transform 0.3s ease-in-out; }
+        .content h2 { border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 2rem; margin-bottom: 1rem; }
+        .content h3 { margin-top: 1.5rem; margin-bottom: 1rem; }
+        .content code { background-color: #f1f5f9; color: #475569; padding: 2px 6px; border-radius: 4px; font-family: 'D2Coding', monospace; }
+        .content pre { background-color: #f1f5f9; color: #334155; padding: 16px; border-radius: 8px; overflow-x: auto; font-family: 'D2Coding', monospace;}
+        .content .code-comment { color: #059669; }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div class="flex">
+        <!-- 사이드바 -->
+        <aside class="sidebar bg-gray-800 text-white w-64 min-h-screen p-4 fixed lg:relative -translate-x-full lg:translate-x-0 z-20" id="sidebar">
+            <h1 class="text-2xl font-bold mb-8">ACSPL+ 가이드</h1>
+            <nav>
+                <ul>
+                    <li class="mb-4"><a href="index.html" class="hover:bg-gray-700 p-2 rounded block">소개</a></li>
+                    <li class="mb-4"><a href="architecture.html" class="hover:bg-gray-700 p-2 rounded block">SPiiPlus 아키텍처</a></li>
+                    <li class="mb-4"><a href="language-basics.html" class="hover:bg-gray-700 p-2 rounded block">ACSPL+ 기초</a></li>
+                    <li class="mb-4"><a href="motion-commands.html" class="hover:bg-gray-700 p-2 rounded block">모션 프로그래밍</a></li>
+                    <li class="mb-4"><a href="io-and-faults.html" class="hover:bg-gray-700 p-2 rounded block">입출력 및 오류 처리</a></li>
+                    <li class="mb-4"><a href="advanced.html" class="font-bold bg-gray-700 p-2 rounded block">고급 기능</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- 메인 컨텐츠 -->
+        <main class="flex-1 p-4 lg:p-10 content">
+             <!-- 모바일 메뉴 버튼 -->
+            <button id="menu-btn" class="lg:hidden fixed top-4 left-4 z-30 bg-gray-800 text-white p-2 rounded-md">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                </svg>
+            </button>
+
+            <div class="max-w-4xl mx-auto bg-white p-8 rounded-lg shadow-md">
+                <h2 class="text-4xl font-bold mb-6 text-gray-900">고급 기능</h2>
+                <p class="text-lg leading-relaxed mb-4">
+                    ACSPL+는 기본적인 모션 제어를 넘어, 시스템 분석, 정밀 이벤트 생성, 외부 장치와의 통신 등 복잡한 요구사항을 만족시키는 다양한 고급 기능을 제공합니다.
+                </p>
+
+                <h3 class="text-2xl font-bold mt-8 mb-4">데이터 수집 (Data Collection)</h3>
+                <p class="leading-relaxed mb-4">
+                    <code>DC</code> 명령어는 시스템 문제 해결, 서보 루프 튜닝, 또는 모션 중 내부 변수의 변화를 분석하는 데 매우 유용합니다. 지정된 변수들의 값을 특정 주기마다 샘플링하여 배열에 저장합니다.
+                </p>
+                <ul class="list-disc list-inside space-y-2 mb-4">
+                    <li><strong>시스템 데이터 수집:</strong> <code>DC</code> 명령어로 즉시 시작됩니다.</li>
+                    <li><strong>축 데이터 수집:</strong> <code>DC/s</code> 스위치를 사용하여 특정 축의 모션 시작과 동기화하여 데이터 수집을 시작할 수 있습니다.</li>
+                    <li><strong>고속 데이터 수집:</strong> <code>SPDC</code>는 서보 프로세서(SP) 변수를 최대 20kHz의 속도로 직접 수집하여 매우 정밀한 분석을 가능하게 합니다.</li>
+                </ul>
+<pre><code><span class="code-comment">! Create a global array to store data</span>
+GLOBAL REAL DataArray(2)(1000)
+
+<span class="code-comment">! Start a PTP motion on axis 0</span>
+PTP 0, 5000
+
+<span class="code-comment">! Collect 1000 samples of RPOS(0) and FPOS(0) every 1ms,</span>
+<span class="code-comment">! synchronized with the start of axis 0's next motion.</span>
+<span class="code-comment">! In this case, it starts immediately as PTP is running.</span>
+DC/s 0, DataArray, 1000, 1, RPOS(0), FPOS(0)
+</code></pre>
+                
+                <h3 class="text-2xl font-bold mt-8 mb-4">PEG (Position Event Generator)</h3>
+                <p class="leading-relaxed mb-4">
+                    PEG는 매우 정밀한 위치 기반 이벤트를 생성하는 기능입니다. 엔코더 피드백 위치를 기반으로 고속의 펄스 출력을 생성하여 레이저 트리거링, 비전 시스템 동기화 등에 사용됩니다.
+                </p>
+                <ul class="list-disc list-inside space-y-2 mb-4">
+                    <li><strong>Incremental PEG (<code>PEG_I</code>):</strong> 지정된 시작점부터 끝점까지 일정한 위치 간격마다 펄스를 생성합니다.</li>
+                    <li><strong>Random PEG (<code>PEG_R</code>):</strong> 사용자가 배열에 미리 정의해 둔 임의의 위치들에서 펄스를 생성합니다. 각 위치마다 4비트의 상태(State) 벡터를 함께 출력할 수도 있습니다.</li>
+                </ul>
+<pre><code><span class="code-comment">! Assign PEG engine 0 to be triggered by encoder 0</span>
+ASSIGNPEG 0, 0b000, 0b000
+
+<span class="code-comment">! Assign PEG engine 0's pulse output to a physical pin</span>
+ASSIGNPOUTS 0, 0, 0b000
+
+<span class="code-comment">! Configure Incremental PEG on engine 0</span>
+<span class="code-comment">! Pulse width: 0.1ms, Start: 1000, Interval: 50, End: 5000</span>
+PEG_I 0, 0.1, 1000, 50, 5000
+
+<span class="code-comment">! Wait for the PEG engine to be ready</span>
+TILL AST(0).#PEGREADY
+
+<span class="code-comment">! Move the axis to generate PEG pulses</span>
+PTP 0, 6000
+</code></pre>
+
+                <h3 class="text-2xl font-bold mt-8 mb-4">비-기본 연결 (Non-Default Connections)</h3>
+                <p class="leading-relaxed mb-4">
+                    <code>CONNECT</code>와 <code>DEPENDS</code> 명령어는 모터의 기준 위치(<code>RPOS</code>)와 축의 논리적 위치(<code>APOS</code>) 사이의 관계를 사용자가 직접 정의할 수 있게 해줍니다. 이를 통해 표준적인 직교 좌표계를 넘어서는 복잡한 기구학을 구현할 수 있습니다.
+                </p>
+                 <ul class="list-disc list-inside space-y-2 mb-4">
+                    <li><strong>기구학 변환:</strong> 데카르트 좌표계 명령으로 폴라(polar) 로봇을 제어하는 등의 역기구학 구현이 가능합니다.</li>
+                    <li><strong>오차 보상:</strong> 엔코더 오차, 백래시, 기구적 비직교성 등을 실시간으로 보상하는 수식을 적용할 수 있습니다.</li>
+                    <li><strong>갠트리 축 구현:</strong> 두 개의 모터가 하나의 축을 따르도록 완벽하게 동기화합니다.</li>
+                </ul>
+<pre><code><span class="code-comment">! Before using CONNECT, disable default connection for the axis</span>
+MFLAGS(1).#DEFCON = 0
+
+<span class="code-comment">! Gantry configuration: Motor 1 follows Axis 0's position</span>
+CONNECT RPOS(1) = APOS(0)
+DEPENDS 1, 0
+
+<span class="code-comment">! Now, a motion command for axis 0 will move motors 0 and 1 together</span>
+PTP 0, 10000
+</code></pre>
+
+                 <h3 class="text-2xl font-bold mt-8 mb-4">인터럽트 (Interrupts)</h3>
+                <p class="leading-relaxed mb-4">
+                   컨트롤러는 모션 완료, 프로그램 종료, 특정 입력 신호 감지 등 다양한 이벤트 발생 시 호스트 컴퓨터로 인터럽트를 보낼 수 있습니다. 이를 통해 호스트 애플리케이션은 컨트롤러의 상태를 폴링(polling)하지 않고도 이벤트 기반으로 신속하게 대응할 수 있습니다. 이 기능은 주로 C/C++ 라이브러리의 콜백(Callback) 함수를 통해 구현됩니다.
+                </p>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        const menuBtn = document.getElementById('menu-btn');
+
+        menuBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('-translate-x-full');
+        });
+        
+        document.addEventListener('click', (e) => {
+            if (!sidebar.contains(e.target) && !menuBtn.contains(e.target)) {
+                sidebar.classList.add('-translate-x-full');
+            }
+        });
+    </script>
+
+</body>
+</html>

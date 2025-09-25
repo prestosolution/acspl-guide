@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACSPL+ 기초 - ACSPL+ 가이드</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans KR', sans-serif; }
+        .sidebar { transition: transform 0.3s ease-in-out; }
+        .content h2 { border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 2rem; margin-bottom: 1rem; }
+        .content h3 { margin-top: 1.5rem; margin-bottom: 1rem; }
+        .content code { background-color: #f1f5f9; color: #475569; padding: 2px 6px; border-radius: 4px; font-family: 'D2Coding', monospace; }
+        .content pre { background-color: #f1f5f9; color: #334155; padding: 16px; border-radius: 8px; overflow-x: auto; font-family: 'D2Coding', monospace;}
+        .content .code-comment { color: #059669; }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div class="flex">
+        <!-- 사이드바 -->
+        <aside class="sidebar bg-gray-800 text-white w-64 min-h-screen p-4 fixed lg:relative -translate-x-full lg:translate-x-0 z-20" id="sidebar">
+            <h1 class="text-2xl font-bold mb-8">ACSPL+ 가이드</h1>
+            <nav>
+                <ul>
+                    <li class="mb-4"><a href="index.html" class="hover:bg-gray-700 p-2 rounded block">소개</a></li>
+                    <li class="mb-4"><a href="architecture.html" class="hover:bg-gray-700 p-2 rounded block">SPiiPlus 아키텍처</a></li>
+                    <li class="mb-4"><a href="language-basics.html" class="font-bold bg-gray-700 p-2 rounded block">ACSPL+ 기초</a></li>
+                    <li class="mb-4"><a href="motion-commands.html" class="hover:bg-gray-700 p-2 rounded block">모션 프로그래밍</a></li>
+                    <li class="mb-4"><a href="io-and-faults.html" class="hover:bg-gray-700 p-2 rounded block">입출력 및 오류 처리</a></li>
+                    <li class="mb-4"><a href="advanced.html" class="hover:bg-gray-700 p-2 rounded block">고급 기능</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- 메인 컨텐츠 -->
+        <main class="flex-1 p-4 lg:p-10 content">
+             <!-- 모바일 메뉴 버튼 -->
+            <button id="menu-btn" class="lg:hidden fixed top-4 left-4 z-30 bg-gray-800 text-white p-2 rounded-md">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                </svg>
+            </button>
+
+            <div class="max-w-4xl mx-auto bg-white p-8 rounded-lg shadow-md">
+                <h2 class="text-4xl font-bold mb-6 text-gray-900">ACSPL+ 기초</h2>
+                <p class="text-lg leading-relaxed mb-4">
+                    ACSPL+ 프로그래밍의 기본 구성 요소인 문법, 변수, 표현식, 기본 명령어에 대해 알아봅니다. 이 개념들은 모든 ACSPL+ 프로그램의 기반이 됩니다.
+                </p>
+
+                <h3 class="text-2xl font-bold mt-8 mb-4">기본 문법 (Syntax)</h3>
+                <p class="leading-relaxed mb-4">
+                    ACSPL+ 프로그램은 명령어(Command)들의 연속으로 구성됩니다.
+                </p>
+                <ul class="list-disc list-inside space-y-2 mb-4">
+                    <li>한 줄에 여러 명령어를 사용할 경우 세미콜론(<code>;</code>)으로 구분합니다.</li>
+                    <li>주석은 느낌표(<code>!</code>)로 시작합니다. 느낌표 뒤의 모든 텍스트는 주석으로 처리됩니다.</li>
+                    <li>명령어 키워드는 대소문자를 구분하지 않지만(<code>PTP</code>, <code>ptp</code> 동일), 변수 및 레이블 이름은 대소문자를 구분합니다(<code>Var1</code>, <code>var1</code> 다름).</li>
+                </ul>
+<pre><code><span class="code-comment">! This is a comment</span>
+V0 = V1 + 2 * (V2 - V3)    <span class="code-comment">! A single command on a line</span>
+V4 = 0; V5 = 1             <span class="code-comment">! Two commands separated by a semicolon</span></code></pre>
+
+                <h3 class="text-2xl font-bold mt-8 mb-4">변수 (Variables)</h3>
+                <p class="leading-relaxed mb-4">
+                    변수는 데이터를 저장하는 데 사용되며, 여러 속성을 가집니다.
+                </p>
+                <ul class="list-disc list-inside space-y-2">
+                    <li><strong>종류:</strong> 컨트롤러에 사전 정의된 '표준 변수'(예: <code>FPOS</code>)와 사용자가 선언하는 '사용자 정의 변수'가 있습니다.</li>
+                    <li><strong>범위 (Scope):</strong>
+                        <ul>
+                            <li>- <strong>전역(Global):</strong> 모든 버퍼에서 접근 가능합니다. <code>GLOBAL</code> 키워드로 선언합니다.</li>
+                            <li>- <strong>지역(Local):</strong> 선언된 버퍼 내에서만 유효합니다. 기본적으로 변수는 지역 변수입니다.</li>
+                        </ul>
+                    </li>
+                    <li><strong>타입 (Type):</strong> <code>INT</code>(정수형, 32비트)와 <code>REAL</code>(실수형, 64비트 double) 타입을 지원합니다.</li>
+                    <li><strong>크기 (Size):</strong> 스칼라(단일 값), 1차원 배열(벡터), 2차원 배열(매트릭스)로 선언할 수 있습니다.</li>
+                </ul>
+<pre><code><span class="code-comment">! Global real variable declaration</span>
+GLOBAL REAL G_Var1
+
+<span class="code-comment">! Local integer variable and array declaration</span>
+INT L_Var1, L_Array(10)
+
+L_Var1 = 100
+L_Array(0) = G_Var1
+</code></pre>
+
+                <h3 class="text-2xl font-bold mt-8 mb-4">표현식 (Expressions)</h3>
+                <p class="leading-relaxed mb-4">
+                    표현식은 연산자와 피연산자의 조합으로 계산을 명시합니다. 다양한 명령어의 인자로 사용됩니다.
+                </p>
+                <ul class="list-disc list-inside space-y-2">
+                    <li><strong>산술 연산자:</strong> <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>%</code> (나머지)</li>
+                    <li><strong>비교 연산자:</strong> <code>=</code>, <code>&lt;&gt;</code> (같지 않음), <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code></li>
+                    <li><strong>논리/비트 연산자:</strong> <code>&</code> (AND), <code>|</code> (OR), <code>~</code> (XOR), <code>^</code> (NOT)</li>
+                    <li><strong>단항 연산자:</strong> <code>-</code> (부호 변경), <code>^</code> (논리 부정)</li>
+                    <li><strong>비트 선택 연산자:</strong> <code>.</code> (점)을 사용하여 정수 변수의 특정 비트에 접근합니다. (예: <code>IN0.5</code>)</li>
+                </ul>
+<pre><code><span class="code-comment">! Assignment with an arithmetic expression</span>
+V10 = (FPOS(0) - RPOS(0)) * 1.5
+
+<span class="code-comment">! Conditional statement with a logical expression</span>
+IF (MST(0).#MOVE = 1) & (V10 > 100)
+    HALT 0
+END
+</code></pre>
+
+                <h3 class="text-2xl font-bold mt-8 mb-4">주요 기본 명령어</h3>
+                <p class="leading-relaxed mb-4">
+                    프로그램 흐름을 제어하는 기본적인 명령어들입니다.
+                </p>
+                <ul class="list-disc list-inside space-y-2">
+                    <li><strong>할당 (<code>=</code>):</strong> 변수에 표현식의 결과값을 할당합니다. (예: <code>V0 = 100</code>)</li>
+                    <li><strong><code>WAIT</code>:</strong> 지정된 시간(밀리초) 동안 프로그램 실행을 지연시킵니다. (예: <code>WAIT 50</code>)</li>
+                    <li><strong><code>TILL</code>:</strong> 지정된 조건이 참(non-zero)이 될 때까지 실행을 대기합니다. (예: <code>TILL MST(0).#MOVE=0</code>)</li>
+                    <li><strong><code>ON ... RET</code> (Autoroutine):</strong> 지정된 조건이 충족될 때 자동으로 실행되는 인터럽트와 유사한 루틴입니다.</li>
+                    <li><strong>프로그램 관리:</strong> <code>START</code>, <code>STOP</code>, <code>PAUSE</code>, <code>RESUME</code> 등으로 다른 버퍼의 프로그램 실행을 제어합니다.</li>
+                </ul>
+<pre><code><span class="code-comment">! Autoroutine example for Left Limit switch</span>
+ON FAULT(0).#LL
+    DISP "Left limit switch for axis 0 triggered!"
+    KILL 0
+RET
+</code></pre>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        const menuBtn = document.getElementById('menu-btn');
+
+        menuBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('-translate-x-full');
+        });
+        
+        document.addEventListener('click', (e) => {
+            if (!sidebar.contains(e.target) && !menuBtn.contains(e.target)) {
+                sidebar.classList.add('-translate-x-full');
+            }
+        });
+    </script>
+
+</body>
+</html>

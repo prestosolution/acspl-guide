@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPiiPlus 아키텍처 - ACSPL+ 가이드</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans KR', sans-serif; }
+        .sidebar { transition: transform 0.3s ease-in-out; }
+        .content h2 { border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 2rem; margin-bottom: 1rem; }
+        .content h3 { margin-top: 1.5rem; margin-bottom: 1rem; }
+        .content code { background-color: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-family: 'D2Coding', monospace; }
+        .content pre { background-color: #f1f5f9; padding: 16px; border-radius: 8px; overflow-x: auto; }
+        .content .architecture-diagram { border: 1px solid #cbd5e1; padding: 1rem; border-radius: 0.5rem; text-align: center; margin: 1rem 0; }
+        .content .diagram-box { background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 0.5rem 1rem; border-radius: 0.375rem; margin: 0.5rem; display: inline-block; }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div class="flex">
+        <!-- 사이드바 -->
+        <aside class="sidebar bg-gray-800 text-white w-64 min-h-screen p-4 fixed lg:relative -translate-x-full lg:translate-x-0 z-20" id="sidebar">
+            <h1 class="text-2xl font-bold mb-8">ACSPL+ 가이드</h1>
+            <nav>
+                <ul>
+                    <li class="mb-4"><a href="index.html" class="hover:bg-gray-700 p-2 rounded block">소개</a></li>
+                    <li class="mb-4"><a href="architecture.html" class="font-bold bg-gray-700 p-2 rounded block">SPiiPlus 아키텍처</a></li>
+                    <li class="mb-4"><a href="language-basics.html" class="hover:bg-gray-700 p-2 rounded block">ACSPL+ 기초</a></li>
+                    <li class="mb-4"><a href="motion-commands.html" class="hover:bg-gray-700 p-2 rounded block">모션 프로그래밍</a></li>
+                    <li class="mb-4"><a href="io-and-faults.html" class="hover:bg-gray-700 p-2 rounded block">입출력 및 오류 처리</a></li>
+                    <li class="mb-4"><a href="advanced.html" class="hover:bg-gray-700 p-2 rounded block">고급 기능</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- 메인 컨텐츠 -->
+        <main class="flex-1 p-4 lg:p-10 content">
+            <!-- 모바일 메뉴 버튼 -->
+            <button id="menu-btn" class="lg:hidden fixed top-4 left-4 z-30 bg-gray-800 text-white p-2 rounded-md">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                </svg>
+            </button>
+
+            <div class="max-w-4xl mx-auto bg-white p-8 rounded-lg shadow-md">
+                <h2 class="text-4xl font-bold mb-6 text-gray-900">SPiiPlus 아키텍처</h2>
+                <p class="text-lg leading-relaxed mb-4">
+                    SPiiPlus 컨트롤러의 아키텍처를 이해하는 것은 효과적인 ACSPL+ 프로그래밍의 기초가 됩니다. 컨트롤러는 하드웨어, 펌웨어, 사용자 애플리케이션이 유기적으로 동작하도록 설계되었습니다.
+                </p>
+
+                <h3 class="text-2xl font-bold mt-8 mb-4">하드웨어 구조 (Hardware Structure)</h3>
+                <p class="leading-relaxed mb-4">
+                    SPiiPlus 컨트롤러의 핵심 하드웨어는 MPU(Motion Processing Unit)와 SP(Servo Processor)로 구성됩니다.
+                </p>
+                <div class="architecture-diagram">
+                    <span class="diagram-box">Host 통신</span> &harr;
+                    <span class="diagram-box">x86 MPU</span> &harr;
+                    <span class="diagram-box">EtherCAT</span> &harr;
+                    <span class="diagram-box">Servo Processor (SP)</span>
+                </div>
+                <ul class="list-disc list-inside space-y-2">
+                    <li><strong>MPU (Motion Processing Unit):</strong> 강력한 x86 프로세서로, 컨트롤러 작업의 대부분을 실행합니다. EtherCAT 버스 마스터 역할을 하며, ACSPL+ 프로그램을 실행하고 SP에 모션 프로파일을 생성하여 전달합니다.</li>
+                    <li><strong>SP (Servo Processor):</strong> 실시간 제어 알고리즘을 구현하는 실시간 작업을 실행합니다. 각 SP는 여러 축을 제어하며, EtherCAT 슬레이브로 동작합니다.</li>
+                </ul>
+
+                <h3 class="text-2xl font-bold mt-8 mb-4">컨트롤러 사이클과 서보 틱 (Controller Cycle and Servo Tick)</h3>
+                <p class="leading-relaxed mb-4">
+                    펌웨어는 정교한 실시간 프레임워크 내에서 작동합니다.
+                </p>
+                <ul class="list-disc list-inside space-y-2">
+                    <li><strong>서보 틱 (Servo Tick):</strong> SP 인터럽트는 50µs(20kHz)의 고정된 주기를 가집니다. 대부분의 SP 작업은 이 서보 틱마다 실행되어, 축의 수와 관계없이 20kHz의 일정한 속도로 서보 제어 알고리즘을 수행합니다.</li>
+                    <li><strong>컨트롤러 사이클 (Controller Cycle):</strong> 20kHz SP 클럭은 20으로 나누어져 MPU 인터럽트를 위한 1kHz 클럭을 생성합니다. 이 새로운 클럭 주기는 1000µs(1ms)입니다.</li>
+                </ul>
+
+                <h3 class="text-2xl font-bold mt-8 mb-4">실시간 작업과 백그라운드 작업 (Realtime and Background Tasks)</h3>
+                <p class="leading-relaxed mb-4">
+                    MPU 작업은 실시간 작업과 백그라운드 작업의 두 가지 범주로 나뉩니다.
+                </p>
+                <div class="architecture-diagram">
+                    <p class="font-semibold">컨트롤러 사이클 (1ms)</p>
+                    <div class="flex justify-center mt-2">
+                        <div class="diagram-box bg-green-100 border-green-300">실시간 작업</div>
+                        <div class="diagram-box bg-blue-100 border-blue-300">백그라운드 작업</div>
+                    </div>
+                </div>
+                <ul class="list-disc list-inside space-y-2">
+                    <li><strong>실시간 작업:</strong> MPU 인터럽트와 엄격하게 동기화되어 실행됩니다. 각 컨트롤러 사이클마다 모든 실시간 작업이 완료되어야 합니다. 모션 프로파일 생성, 안전 제어, ACSPL+ 프로그램 실행 등이 여기에 해당합니다.</li>
+                    <li><strong>백그라운드 작업:</strong> MPU 인터럽트와 비동기적으로 실행됩니다. 하나의 작업이 여러 컨트롤러 사이클에 걸쳐 실행될 수 있습니다. 호스트와의 통신, 즉시 실행 명령어 처리 등이 포함됩니다.</li>
+                </ul>
+                
+                <h3 class="text-2xl font-bold mt-8 mb-4">프로그래밍 리소스</h3>
+                <p class="leading-relaxed mb-4">
+                    ACSPL+ 프로그래밍 시 사용할 수 있는 주요 리소스는 다음과 같습니다.
+                </p>
+                 <ul class="list-disc list-inside space-y-2">
+                    <li><strong>명령어 (Commands):</strong> 터미널에서 직접 실행되는 '터미널 명령어'와 버퍼에 저장되어 프로그램으로 실행되는 '버퍼 명령어(ACSPL+ 명령어)'로 나뉩니다.</li>
+                    <li><strong>프로그램 버퍼 (Program Buffers):</strong> 컨트롤러는 ACSPL+ 프로그램을 저장하기 위해 최대 64개의 버퍼를 제공합니다. 각 버퍼는 독립적인 실행 스레드를 가지며, 동시 실행이 가능합니다.</li>
+                    <li><strong>선언 버퍼 (D-Buffer):</strong> 축 이름과 전역 변수를 정의하는 데 사용되는 특수 버퍼입니다. 컨트롤러 시작 시 다른 버퍼보다 먼저 로드되고 컴파일됩니다.</li>
+                    <li><strong>변수 (Variables):</strong> 시스템 상태와 설정을 나타내는 '표준 변수'와 사용자가 직접 선언하여 사용하는 '사용자 정의 변수'가 있습니다.</li>
+                </ul>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        const menuBtn = document.getElementById('menu-btn');
+
+        menuBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('-translate-x-full');
+        });
+        
+        document.addEventListener('click', (e) => {
+            if (!sidebar.contains(e.target) && !menuBtn.contains(e.target)) {
+                sidebar.classList.add('-translate-x-full');
+            }
+        });
+    </script>
+
+</body>
+</html>
